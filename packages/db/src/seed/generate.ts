@@ -71,8 +71,8 @@ export const DEFAULT_SEED_COUNTS: SeedCounts = {
   albums: 200,
   tracks: 600,
   playlists: 60,
-  historyUsers: 3,
-  historyPerUser: { min: 60, max: 110 },
+  historyUsers: 5,
+  historyPerUser: { min: 90, max: 160 },
   historyDays: 21,
 };
 

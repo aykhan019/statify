@@ -131,11 +131,28 @@ Apply database migrations:
 pnpm --filter @statify/db prisma:migrate:dev
 ```
 
+Seed a small demo dataset (catalog, accounts, and listening history) so the
+app has data on first run:
+
+```bash
+pnpm --filter @statify/db db:seed
+```
+
 Run the frontend and backend:
 
 ```bash
 pnpm dev
 ```
+
+Then sign in with a seeded account to see populated analytics:
+
+| Field    | Value                |
+| -------- | -------------------- |
+| Email    | `alex@statify.local` |
+| Password | `statify123`         |
+
+All five seeded accounts (`admin`, `alex`, `jordan`, `sam`, `riley`) share the
+same password and have listening history.
 
 Default local URLs:
 
