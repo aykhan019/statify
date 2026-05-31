@@ -6,5 +6,3 @@
 /packages/db/prisma/schema.prisma       @aykhan019
 /apps/api/src/modules/auth/             @aykhan019
 /apps/api/src/modules/analytics/        @aykhan019
-/HANDOFF.md                             @aykhan019
-/CHECKLIST.md                           @aykhan019

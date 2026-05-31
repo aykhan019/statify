@@ -58,3 +58,7 @@ data/raw/
 
 # Sentry source map uploads
 .sentryclirc
+
+# Course handout PDFs (not part of the project source)
+/Guidelines-for-Group-Project (1).pdf
+/Sample-Project-Report.pdf

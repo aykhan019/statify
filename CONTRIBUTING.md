@@ -1,12 +1,11 @@
 # Contributing to Statify
 
-This document is the operating manual for the four team members working on Statify.
+This document is the operating manual for the team working on Statify.
 
 ## Read first
 
-- `HANDOFF.md`, ground rules and current state.
-- `CHECKLIST.md`, the master task list. Pick from here; do not invent tasks.
 - `docs/adr/`, architectural decisions and rationale.
+- `DESIGN.md`, the design system and token layer.
 
 ## Branching
 
@@ -16,23 +15,6 @@ This document is the operating manual for the four team members working on Stati
 - Hotfixes: branched from `main`, merged into `main` and back-merged into `dev`.
 
 ## Commits
-
-All commits must be authored using `scripts/commit-as.sh`. Do not run `git commit` directly.
-
-```bash
-# Stage your changes first
-git add <files>
-
-# Then commit through the wrapper
-scripts/commit-as.sh aykhan -m "feat(auth): add Argon2id password hashing"
-scripts/commit-as.sh elshad -m "chore(ci): bump action versions"
-scripts/commit-as.sh rahila -m "feat(web): add empty Track list page"
-scripts/commit-as.sh eljan  -m "feat(api): add /healthz endpoint"
-```
-
-The wrapper reads `scripts/.authors` and sets the commit author and committer environment variables for that single `git commit` call. It does not modify your global git config.
-
-### Commit message format
 
 Conventional Commits, enforced by commitlint in the `commit-msg` hook.
 
@@ -50,20 +32,13 @@ Scope examples: `auth`, `api`, `web`, `db`, `shared`, `ci`, `docs`.
 
 Subject: imperative mood, lower case, no trailing period, under 72 chars.
 
-### Forbidden
-
-- No mention of external tools, models, or AI products in commit messages, code comments, PR bodies, or any artifact in this repository. (See `HANDOFF.md` Rule 1.)
-- No `Co-Authored-By:` trailers.
-- No raw `git commit`; use the wrapper.
-
 ## Pull Requests
 
 - Open against `dev` for features and fixes.
 - Use the PR template (`.github/pull_request_template.md`).
 - Include a screenshot or short clip for any UI change.
 - Note DB migrations explicitly: a PR that adds a Prisma migration must list it.
-- CI must pass.
-- Aykhan reviews and merges to `dev`. Merges to `main` are batched on release boundaries.
+- CI must pass before merge.
 
 ## Code standards
 
@@ -86,12 +61,3 @@ Subject: imperative mood, lower case, no trailing period, under 72 chars.
 - Never commit secrets. Use `.env.local` for personal overrides; it is gitignored.
 - Validate every controller input through Zod.
 - Use Prisma's parameterized queries. Raw queries use the `$queryRaw` tag, never `$queryRawUnsafe`.
-
-## Updating the handoff
-
-Before ending a working session:
-
-1. Update `HANDOFF.md` Section 2 (Current State).
-2. Tick completed items in `CHECKLIST.md`.
-3. If anything was left mid-flight, write it under "Open threads" in `HANDOFF.md`.
-4. Commit those updates.
