@@ -4,6 +4,15 @@ import { useEffect, useRef } from 'react';
 import { recordPlay } from '@/lib/history/api';
 import { usePlayerStore } from './player-store';
 
+// Previews are 30-second clips. If the real preview length has not been measured
+// yet, cap the recorded play at this fallback so analytics are not inflated by
+// the full track duration.
+const PREVIEW_FALLBACK_MS = 30_000;
+
+function reportedDurationMs(trackDurationMs: number, previewDurationMs: number | null): number {
+  return Math.min(previewDurationMs ?? PREVIEW_FALLBACK_MS, trackDurationMs);
+}
+
 export function PlayHistoryReporter() {
   const reportedRef = useRef<{ trackId: number; key: string } | null>(null);
 
@@ -34,7 +43,7 @@ export function PlayHistoryReporter() {
         {
           trackId: state.track.trackId,
           source: 'preview',
-          durationPlayedMs: state.track.durationMs,
+          durationPlayedMs: reportedDurationMs(state.track.durationMs, state.previewDurationMs),
         },
         { idempotencyKey: key },
       ).catch(() => {
