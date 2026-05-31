@@ -1,4 +1,6 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from './common/logger/logger.module';
 import { RequestIdMiddleware } from './common/logger/request-id.middleware';
 import { ConfigModule } from './config/config.module';
@@ -17,6 +19,8 @@ import { UserPlaylistsModule } from './modules/user-playlists/user-playlists.mod
   imports: [
     ConfigModule,
     LoggerModule,
+    // Per-IP rate limiting (global default; stricter limits on auth routes).
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
     PrismaModule,
     ItunesModule,
     AuthModule,
@@ -28,6 +32,7 @@ import { UserPlaylistsModule } from './modules/user-playlists/user-playlists.mod
     AnalyticsModule,
     AdminModule,
   ],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {
