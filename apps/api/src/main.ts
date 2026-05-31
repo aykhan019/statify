@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { HEADERS } from '@statify/shared';
 import { NestFactory } from '@nestjs/core';
 import * as Sentry from '@sentry/node';
+import helmet from 'helmet';
 import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
@@ -21,6 +22,7 @@ async function bootstrap(): Promise<void> {
 
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
 
+  app.use(helmet());
   app.useLogger(app.get(Logger));
   app.useGlobalFilters(new AllExceptionsFilter());
 

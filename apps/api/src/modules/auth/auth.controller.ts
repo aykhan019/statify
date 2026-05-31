@@ -10,6 +10,7 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import {
   AccountDeleteRequest,
   AccountDeleteRequestSchema,
@@ -42,6 +43,7 @@ export class AuthController {
     private readonly cookieService: AuthCookieService,
   ) {}
 
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('register')
   async register(
     @Body(new ZodValidationPipe(RegisterRequestSchema)) body: RegisterRequest,
@@ -55,6 +57,7 @@ export class AuthController {
     return { user: session.user };
   }
 
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Post('login')
   async login(
     @Body(new ZodValidationPipe(LoginRequestSchema)) body: LoginRequest,
@@ -68,6 +71,7 @@ export class AuthController {
     return { user: session.user };
   }
 
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @Post('refresh')
   @UseGuards(CsrfGuard)
   async refresh(

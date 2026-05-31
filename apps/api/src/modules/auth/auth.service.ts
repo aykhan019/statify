@@ -1,4 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
+import { Prisma, type User } from '@prisma/client';
 import {
   AppError,
   ErrorCode,
@@ -33,11 +34,21 @@ export class AuthService {
       });
     }
 
-    const user = await this.repository.createUser({
-      email: input.email,
-      displayName: input.displayName,
-      passwordHash: await this.passwordService.hash(input.password),
-    });
+    // findUserByEmail excludes soft-deleted/banned rows, so a soft-deleted
+    // account can still own this email; catch the unique violation as a 409.
+    let user: User;
+    try {
+      user = await this.repository.createUser({
+        email: input.email,
+        displayName: input.displayName,
+        passwordHash: await this.passwordService.hash(input.password),
+      });
+    } catch (error) {
+      if (isUniqueEmailViolation(error)) {
+        throw emailTakenError();
+      }
+      throw error;
+    }
 
     await this.auditLog.record({
       actorUserId: user.id,
@@ -201,10 +212,18 @@ export class AuthService {
       }
     }
 
-    const updated = await this.repository.updateProfile(userId, {
-      displayName: input.displayName,
-      email: input.email,
-    });
+    let updated: User;
+    try {
+      updated = await this.repository.updateProfile(userId, {
+        displayName: input.displayName,
+        email: input.email,
+      });
+    } catch (error) {
+      if (isUniqueEmailViolation(error)) {
+        throw emailTakenError();
+      }
+      throw error;
+    }
 
     await this.auditLog.record({
       actorUserId: userId,
@@ -318,6 +337,10 @@ function tokenInvalidError(): AppError {
 
 function isUsableRefreshToken(token: RefreshTokenWithUser | null): token is RefreshTokenWithUser {
   return token !== null && token.revokedAt === null && token.expiresAt > new Date();
+}
+
+function isUniqueEmailViolation(error: unknown): boolean {
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
 }
 
 function clientMetadata(context: AuthRequestContext): Record<string, string> {
