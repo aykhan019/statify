@@ -33,11 +33,17 @@ pnpm install
 pnpm --filter @statify/db run prisma:generate
 pnpm --filter @statify/db run prisma:migrate:deploy
 
+# Seed a small demo dataset so the app has data on first run.
+# Set SKIP_SEED=1 to skip this (e.g. for a production bootstrap).
+if [[ "${SKIP_SEED:-0}" != "1" ]]; then
+  pnpm --filter @statify/db run db:seed
+fi
+
 # Build steps decide NODE_ENV themselves; don't leak a dev value from .env.
 unset NODE_ENV
 pnpm build
 
 echo
 echo "setup complete."
-echo "  next: pnpm dev          # start api on :4000 and web on :3000"
-echo "  seed: pnpm --filter @statify/db run db:seed"
+echo "  next:  pnpm dev          # start api on :4000 and web on :3000"
+echo "  login: alex@statify.local / statify123   (a seeded account with data)"

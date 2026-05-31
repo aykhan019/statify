@@ -79,7 +79,9 @@ export async function runSeed(
   });
   const userIdByEmail = new Map(users.map((u) => [u.email, u.id]));
 
-  const corpus = generateCorpus(counts);
+  // Anchor seeded play timestamps to the run date so time-windowed analytics
+  // (e.g. Trending: last 7 days vs the prior 7) have data on the current date.
+  const corpus = generateCorpus(counts, new Date());
 
   const artistIds = await insertArtists(prisma, corpus.artists);
   logger.info(`Inserted ${corpus.artists.length} artists`);
