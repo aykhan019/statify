@@ -93,17 +93,9 @@ export default async function TopArtistsPage() {
         title="Who's owning the hours."
         description={`Ranked across ${totalPlays.toLocaleString()} plays and ${totalMinutes.toFixed(0)} minutes from your real listening history.`}
         actions={
-          <div className="flex flex-wrap items-center gap-2">
-            {(['7d', '30d', '90d', '1y'] as const).map((period) => (
-              <P2Pill
-                key={period}
-                tone={period === '30d' ? 'on-block' : 'outline'}
-                className="text-white/90"
-              >
-                {period}
-              </P2Pill>
-            ))}
-          </div>
+          <P2Pill tone="on-block" className="text-white/90">
+            All time
+          </P2Pill>
         }
       />
 

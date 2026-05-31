@@ -38,7 +38,7 @@ export const dynamic = 'force-dynamic';
 
 const CAPABILITY_TILES = [
   { href: '/catalog/tracks', icon: Headphones, label: 'Play previews', sub: '30-second previews' },
-  { href: '/catalog', icon: Search, label: 'Browse catalog', sub: '180M tracks indexed' },
+  { href: '/catalog', icon: Search, label: 'Browse catalog', sub: 'Fuzzy catalog search' },
   {
     href: '/me/playlists',
     icon: ListMusic,
@@ -252,7 +252,7 @@ export default async function OverviewPage() {
         }
         description={
           totalPlays > 0
-            ? `${totalPlays.toLocaleString()} plays and ${minutesListened.toLocaleString()} minutes captured from your real listening history. Jump back in below.`
+            ? `${totalPlays.toLocaleString()} plays and ${minutesListened.toLocaleString()} minutes across your top artists. Jump back in below.`
             : 'Your listening cockpit: play previews, build history, inspect trends, and jump into playlists.'
         }
         actions={
@@ -282,7 +282,7 @@ export default async function OverviewPage() {
             <div className="relative grid h-full gap-0 lg:grid-cols-[1fr_1.05fr]">
               <div className="p-5 sm:p-6">
                 <p className="font-mono text-[11px] font-bold tracking-[0.16em] text-section-accent uppercase">
-                  Minutes listened · 30d
+                  Minutes listened · top artists
                 </p>
                 <div className="mt-2 flex items-baseline gap-2">
                   <span className="text-4xl font-extrabold leading-none tracking-[-0.03em] text-fg-strong tabular-nums">
