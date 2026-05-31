@@ -32,8 +32,6 @@
 
 ## Checklist
 
-- [ ] Updated `CHECKLIST.md` (ticked completed items)
-- [ ] Updated `HANDOFF.md` Section 2 if work is mid-flight
-- [ ] Commits authored via `scripts/commit-as.sh`
-- [ ] No external tool/model/product names in any artifact
+- [ ] Tests added or updated where appropriate
+- [ ] Docs or ADRs updated if behavior or architecture changed
 - [ ] CI is green

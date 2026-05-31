@@ -127,4 +127,4 @@ All three are energetic, multi-hue, color-confident. All three commit to real al
 **Rationale (one line):** Section-as-color makes hue a structural element rather than decoration, which commits hardest to the multi-hue, color-confident posture, while leaving album art as the loudest variable visual element inside each section's room.
 **Decided by:** Aykhan, 2026-05-24.
 
-Recorded in HANDOFF.md Section 2. Next session opens P6-M2 (Author DESIGN.md from this direction).
+Next milestone: author DESIGN.md from this direction.

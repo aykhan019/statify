@@ -11,27 +11,27 @@ Four developers, zero budget, university project that also serves as a portfolio
 
 ## 2. Decision Summary
 
-| Area              | Decision                                                                           | Free tier confirmed                                              |
-| ----------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Backend           | Node.js 22+ with TypeScript, NestJS 10                                             | Render free web service or Fly.io free allowance                 |
-| ORM               | Prisma 5 (Postgres provider)                                                       | OSS                                                              |
-| Frontend          | Next.js 15 (App Router), React 19, TypeScript                                      | Vercel Hobby tier                                                |
-| Styling           | Tailwind CSS 4, shadcn/ui, Radix primitives                                        | OSS                                                              |
-| Database          | PostgreSQL 16 on Neon                                                              | 0.5 GB storage, 190 compute-hours/mo, branching                  |
-| Auth              | Email + password, Argon2id, JWT (access + refresh) in httpOnly cookies             | Self-hosted                                                      |
-| State (FE)        | React Server Components first; TanStack Query for client; Zustand for ephemeral UI | OSS                                                              |
-| Forms             | React Hook Form, Zod                                                               | OSS                                                              |
-| Validation        | Zod schemas shared between FE and BE via `@statify/shared`                         | OSS                                                              |
-| Email (future)    | Resend free tier (100/day)                                                         | Yes                                                              |
-| Monorepo          | pnpm workspaces, single repo                                                       | Yes                                                              |
-| Container (local) | Docker Compose for Postgres + adminer                                              | Yes                                                              |
-| CI/CD             | GitHub Actions                                                                     | Unlimited minutes on public repos                                |
-| Hosting           | Web on Vercel, API on Render free, DB on Neon                                      | Yes; Render spins down after 15 min idle, warmed by cron-job.org |
-| Error tracking    | Sentry developer plan                                                              | 5k events/mo                                                     |
-| Uptime            | UptimeRobot                                                                        | 50 monitors                                                      |
-| Warm-up pings     | cron-job.org                                                                       | Unlimited 1-min jobs                                             |
-| Image/asset CDN   | Use iTunes/Spotify image URLs directly                                             | N/A                                                              |
-| Audio             | iTunes Search API `previewUrl` (30 s m4a)                                          | Free, rate-limited                                               |
+| Area              | Decision                                                                                         | Free tier confirmed                                              |
+| ----------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| Backend           | Node.js 22+ with TypeScript, NestJS 10                                                           | Render free web service or Fly.io free allowance                 |
+| ORM               | Prisma 5 (Postgres provider)                                                                     | OSS                                                              |
+| Frontend          | Next.js 15 (App Router), React 19, TypeScript                                                    | Vercel Hobby tier                                                |
+| Styling           | Tailwind CSS 4, shadcn/ui, Radix primitives                                                      | OSS                                                              |
+| Database          | PostgreSQL 16 on Neon                                                                            | 0.5 GB storage, 190 compute-hours/mo, branching                  |
+| Auth              | Email + password, Argon2id, JWT (access + refresh) in httpOnly cookies                           | Self-hosted                                                      |
+| State (FE)        | React Server Components first; fetch-based API client for client calls; Zustand for ephemeral UI | OSS                                                              |
+| Forms             | React Hook Form, Zod                                                                             | OSS                                                              |
+| Validation        | Zod schemas shared between FE and BE via `@statify/shared`                                       | OSS                                                              |
+| Email (future)    | Resend free tier (100/day)                                                                       | Yes                                                              |
+| Monorepo          | pnpm workspaces, single repo                                                                     | Yes                                                              |
+| Container (local) | Docker Compose for Postgres + adminer                                                            | Yes                                                              |
+| CI/CD             | GitHub Actions                                                                                   | Unlimited minutes on public repos                                |
+| Hosting           | Web on Vercel, API on Render free, DB on Neon                                                    | Yes; Render spins down after 15 min idle, warmed by cron-job.org |
+| Error tracking    | Sentry developer plan                                                                            | 5k events/mo                                                     |
+| Uptime            | UptimeRobot                                                                                      | 50 monitors                                                      |
+| Warm-up pings     | cron-job.org                                                                                     | Unlimited 1-min jobs                                             |
+| Image/asset CDN   | Use iTunes/Spotify image URLs directly                                                           | N/A                                                              |
+| Audio             | iTunes Search API `previewUrl` (30 s m4a)                                                        | Free, rate-limited                                               |
 
 ## 3. Detailed Decisions
 
@@ -48,7 +48,7 @@ statify/
     shared/     Zod schemas, DTO types, shared enums, error codes
     db/         Prisma schema, migrations, seed scripts, MPD ingestion CLI
   docs/         ADRs, ERD, API docs, onboarding, runbooks
-  scripts/      One-off shell scripts (commit attribution helper, etc.)
+  scripts/      One-off shell scripts (local setup, etc.)
   .github/      Actions workflows, PR template, CODEOWNERS
   report/       Academic submission artifacts
 ```
@@ -235,7 +235,7 @@ apps/web/src/
 
 **State:**
 
-- Server data: React Server Components for the initial render; TanStack Query for client-side mutations and revalidation. No Redux.
+- Server data: React Server Components for the initial render; a thin fetch-based API client (`apps/web/src/lib/api-client.ts`) for client-side mutations and revalidation. No Redux.
 - UI state (modals, sidebars, current playing track): Zustand. One store per concern.
 - Form state: React Hook Form, validation via shared Zod schemas.
 
@@ -310,7 +310,7 @@ Branch model:
 - Feature branches: `feat/<short-desc>`, `fix/<short-desc>`, `chore/<short-desc>`. Branched from `dev`.
 - Hotfixes: branched from `main`, merged into `main` and back-merged to `dev`.
 
-**Commit attribution:** every commit goes through `scripts/commit-as.sh <person-key>`. The wrapper sets `GIT_AUTHOR_*` and `GIT_COMMITTER_*` environment variables from `scripts/.authors` for that one commit. No global git config is modified. Aykhan reviews and merges PRs.
+**Reviews:** changes land via pull request with CI green; a maintainer reviews and merges.
 
 **PR template:** `.github/pull_request_template.md`, includes summary, screenshots (FE), DB migration noted, test plan, breaking changes.
 
@@ -376,7 +376,7 @@ Positive:
 - Type safety from DB to UI; runtime validation matches compile-time types.
 - Every architectural choice has a free-tier exit.
 - The 12-table schema and 6 pre-planned advanced queries directly address the rubric.
-- The `scripts/commit-as.sh` workflow keeps attribution clean.
+- Conventional Commits keep history readable and enable changelog generation.
 
 Negative:
 
