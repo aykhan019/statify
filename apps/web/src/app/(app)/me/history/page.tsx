@@ -2,7 +2,7 @@ import { Clock3 } from 'lucide-react';
 import { cookies } from 'next/headers';
 import { HistoryExportButton, HistoryInfiniteList } from '@/components/history';
 import { SectionContent } from '@/components/section';
-import { P2GlassPanel, P2PageHero, P2Pill } from '@/components/p2';
+import { P2GlassPanel, P2PageHero } from '@/components/p2';
 import { fetchHistory } from '@/lib/history/api';
 
 export const metadata = {
@@ -10,13 +10,6 @@ export const metadata = {
 };
 
 export const dynamic = 'force-dynamic';
-
-const SOURCE_FILTERS = [
-  { id: 'all', label: 'All sources', active: true },
-  { id: 'preview', label: 'From a preview' },
-  { id: 'playlist', label: 'From a playlist' },
-  { id: 'album', label: 'From an album' },
-];
 
 export default async function HistoryPage() {
   const cookieStore = await cookies();
@@ -33,14 +26,7 @@ export default async function HistoryPage() {
         actions={<HistoryExportButton />}
       />
       <SectionContent className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            {SOURCE_FILTERS.map((filter) => (
-              <P2Pill key={filter.id} tone={filter.active ? 'section' : 'outline'}>
-                {filter.label}
-              </P2Pill>
-            ))}
-          </div>
+        <div className="flex flex-wrap items-center justify-end gap-3">
           <span className="font-mono text-[11px] text-fg-muted tabular-nums">
             last {Math.min(initial.limit, initial.total)} of {initial.total.toLocaleString()} events
           </span>
