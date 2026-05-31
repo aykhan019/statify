@@ -18,11 +18,13 @@ export function AudioPlayer({ className }: AudioPlayerProps) {
   const track = usePlayerStore((state) => state.track);
   const status = usePlayerStore((state) => state.status);
   const positionMs = usePlayerStore((state) => state.positionMs);
+  const previewDurationMs = usePlayerStore((state) => state.previewDurationMs);
   const volume = usePlayerStore((state) => state.volume);
   const isMuted = usePlayerStore((state) => state.isMuted);
   const toggle = usePlayerStore((state) => state.toggle);
   const seek = usePlayerStore((state) => state.seek);
   const tick = usePlayerStore((state) => state.tick);
+  const setPreviewDuration = usePlayerStore((state) => state.setPreviewDuration);
   const pause = usePlayerStore((state) => state.pause);
   const play = usePlayerStore((state) => state.play);
   const setVolume = usePlayerStore((state) => state.setVolume);
@@ -59,7 +61,10 @@ export function AudioPlayer({ className }: AudioPlayerProps) {
 
   const isUnavailable = status === 'unavailable' || track.previewUrl === null;
   const isPlaying = status === 'playing';
-  const progress = track.durationMs > 0 ? positionMs / track.durationMs : 0;
+  // The <audio> element plays the 30s preview, not the full track, so drive the
+  // seek bar and progress from the measured preview length when available.
+  const effectiveDurationMs = previewDurationMs ?? track.durationMs;
+  const progress = effectiveDurationMs > 0 ? positionMs / effectiveDurationMs : 0;
 
   return (
     <div
@@ -79,11 +84,15 @@ export function AudioPlayer({ className }: AudioPlayerProps) {
           src={track.previewUrl}
           preload="metadata"
           onLoadedMetadata={() => {
+            const seconds = audioRef.current?.duration ?? 0;
+            if (Number.isFinite(seconds) && seconds > 0) {
+              setPreviewDuration(Math.round(seconds * 1000));
+            }
             if (status === 'loading') play();
           }}
           onEnded={() => {
             pause();
-            seek(track.durationMs);
+            seek(effectiveDurationMs);
           }}
           onTimeUpdate={() => {
             if (audioRef.current === null) return;
@@ -156,7 +165,7 @@ export function AudioPlayer({ className }: AudioPlayerProps) {
             <input
               type="range"
               min={0}
-              max={track.durationMs}
+              max={effectiveDurationMs}
               step={100}
               value={positionMs}
               disabled={isUnavailable}
@@ -165,12 +174,12 @@ export function AudioPlayer({ className }: AudioPlayerProps) {
               }
               className="w-full cursor-pointer accent-section-accent focus-visible:outline-none"
               aria-label="Seek position"
-              aria-valuetext={`${formatPosition(positionMs)} of ${formatPosition(track.durationMs)}`}
+              aria-valuetext={`${formatPosition(positionMs)} of ${formatPosition(effectiveDurationMs)}`}
             />
           </label>
           <div className="flex justify-between font-mono text-[11px] text-fg-faint tabular-nums">
             <span>{formatPosition(positionMs)}</span>
-            <span>{formatPosition(track.durationMs)}</span>
+            <span>{formatPosition(effectiveDurationMs)}</span>
           </div>
         </div>
 

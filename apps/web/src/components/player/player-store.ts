@@ -15,6 +15,9 @@ export interface PlayerState {
   track: PlayerTrack | null;
   status: PlayerStatus;
   positionMs: number;
+  // The real length of the loaded preview (~30s), measured from audio metadata.
+  // Falls back to the full track duration until metadata loads.
+  previewDurationMs: number | null;
   volume: number;
   isMuted: boolean;
   load(track: PlayerTrack): void;
@@ -23,6 +26,7 @@ export interface PlayerState {
   toggle(): void;
   seek(positionMs: number): void;
   tick(positionMs: number): void;
+  setPreviewDuration(durationMs: number | null): void;
   setVolume(volume: number): void;
   setMuted(isMuted: boolean): void;
   reset(): void;
@@ -50,6 +54,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   track: null,
   status: 'idle',
   positionMs: 0,
+  previewDurationMs: null,
   volume: INITIAL_VOLUME,
   isMuted: false,
   load(track) {
@@ -57,6 +62,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       track,
       status: track.previewUrl === null ? 'unavailable' : 'loading',
       positionMs: 0,
+      previewDurationMs: null,
     });
   },
   play() {
@@ -84,18 +90,22 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     }
   },
   seek(positionMs) {
-    const { track } = get();
+    const { track, previewDurationMs } = get();
     if (track === null) {
       return;
     }
-    set({ positionMs: clampPosition(positionMs, track.durationMs) });
+    set({ positionMs: clampPosition(positionMs, previewDurationMs ?? track.durationMs) });
   },
   tick(positionMs) {
-    const { track, status } = get();
+    const { track, status, previewDurationMs } = get();
     if (track === null || status !== 'playing') {
       return;
     }
-    set({ positionMs: clampPosition(positionMs, track.durationMs) });
+    set({ positionMs: clampPosition(positionMs, previewDurationMs ?? track.durationMs) });
+  },
+  setPreviewDuration(durationMs) {
+    const valid = durationMs !== null && Number.isFinite(durationMs) && durationMs > 0;
+    set({ previewDurationMs: valid ? durationMs : null });
   },
   setVolume(volume) {
     set({ volume: clampVolume(volume), isMuted: false });
@@ -104,6 +114,6 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     set({ isMuted });
   },
   reset() {
-    set({ track: null, status: 'idle', positionMs: 0 });
+    set({ track: null, status: 'idle', positionMs: 0, previewDurationMs: null });
   },
 }));
