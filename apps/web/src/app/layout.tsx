@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
+import { BackendWakeBanner } from '@/components/ui/BackendWakeBanner';
 import { ThemeProvider } from '@/components/ui/ThemeProvider';
 import { CurrentUserProvider } from '@/lib/auth/current-user-context';
 import { getServerSession } from '@/lib/auth/session';
@@ -28,6 +29,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     >
       <body>
         <ThemeProvider initialMode={initialTheme}>
+          <BackendWakeBanner />
           <CurrentUserProvider initialUser={currentUser}>{children}</CurrentUserProvider>
         </ThemeProvider>
       </body>
